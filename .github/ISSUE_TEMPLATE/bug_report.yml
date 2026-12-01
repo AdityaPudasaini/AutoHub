@@ -1,0 +1,63 @@
+name: Bug report
+description: Something does not work as expected
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting this. The more detail you give, the faster it can be fixed.
+        Please do not paste passwords, `.env` contents or setup codes.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Go to ...
+        2. Click ...
+        3. See the error
+    validations:
+      required: false
+  - type: input
+    id: version
+    attributes:
+      label: AutoHub version
+      description: The number in the `VERSION` file, for example 1.0.0.
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Where does it happen?
+      options:
+        - Website (public pages)
+        - Owner dashboard
+        - Admin panel
+        - Installer or web setup (/install)
+        - Updater (update.sh)
+        - Backup or restore
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: status
+    attributes:
+      label: Output of `sudo bash status.sh` (for server problems)
+      description: Run it in the install folder and paste the whole output. It never shows passwords or secrets.
+      render: text
+    validations:
+      required: false
+  - type: textarea
+    id: logs
+    attributes:
+      label: Error messages or logs
+      description: For example the output of `sudo docker compose logs --tail 50 backend`. Remove anything private first.
+      render: text
+    validations:
+      required: false
