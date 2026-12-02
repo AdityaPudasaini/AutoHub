@@ -22,7 +22,7 @@ ol li,ul li{margin:4px 0}
 </head>
 <body>
 <aside>
-<h1>AutoHub</h1><small>Version 1.0.0 · Next.js + NestJS</small>
+<h1>AutoHub</h1><small>Version 1.0.1 · Next.js + NestJS</small>
 <nav>
 <a href="#intro">Introduction</a><a href="#package">What’s in the package</a><a href="#requirements">Requirements</a><a href="#install">Installation (one command)</a><a href="#wizard">Web installer</a><a href="#after">After installing — checklist</a><a href="#email">Email (SMTP)</a><a href="#update">Updating</a><a href="#backup">Backup & restore</a><a href="#admin">Admin panel tour</a><a href="#visitors">For visitors</a><a href="#owners">For business owners</a><a href="#chat">Chat assistant</a><a href="#env">Settings reference</a><a href="#security">Security checklist</a><a href="#trouble">Troubleshooting</a><a href="#dev">For developers</a><a href="#faq">FAQ</a><a href="#credits">Credits & licences</a><a href="#support">Support</a><a href="#changelog">Changelog</a>
 </nav>
@@ -357,6 +357,10 @@ sudo docker compose exec db psql -U autohub -d autohub</code></pre></li>
 <div class="note"><b>Never send</b> your <code>.env</code>, passwords, setup code or backup files.</div>
 
 <h2 id="changelog">Changelog</h2>
+<h3>1.0.1</h3>
+<ul>
+<li>Security update: the website framework (Next.js) is updated from 16.3.8 to 16.4.6, which includes fixes for published security advisories. Install it with <code>sudo bash update.sh</code>; your data and settings are kept.</li>
+</ul>
 <h3>1.0.0</h3>
 <ul>
 <li>First release: business listings, search, reviews, bookings and enquiries, owner dashboard, visitor chat, admin panel with audit log.</li>
