@@ -3,6 +3,12 @@
 All notable changes to AutoHub are listed here. The version number is in the `VERSION` file.
 The same list, for customers, is in the guide: `documentation/index.html`.
 
+## 1.0.1
+
+### Security
+
+- Updated Next.js (the website framework) from 16.3.8 to 16.4.6, which includes fixes for published security advisories.
+
 ## 1.0.0
 
 First release.
