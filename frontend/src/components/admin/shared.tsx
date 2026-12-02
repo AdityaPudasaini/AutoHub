@@ -66,22 +66,30 @@ export function useLiveListings() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
+  const load = useCallback(
+    () =>
+      getAdminListings()
+        .then(setListings)
+        .catch((reason) =>
+          setError(
+            reason instanceof Error
+              ? reason.message
+              : "Could not load listings.",
+          ),
+        )
+        .finally(() => setLoading(false)),
+    [],
+  );
+
   const refresh = useCallback(() => {
     setLoading(true);
     setError("");
-    return getAdminListings()
-      .then(setListings)
-      .catch((reason) =>
-        setError(
-          reason instanceof Error ? reason.message : "Could not load listings.",
-        ),
-      )
-      .finally(() => setLoading(false));
-  }, []);
+    return load();
+  }, [load]);
 
   useEffect(() => {
-    void refresh();
-  }, [refresh]);
+    void load();
+  }, [load]);
   return { listings, loading, error, refresh };
 }
 

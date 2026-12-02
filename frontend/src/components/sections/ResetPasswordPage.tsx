@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -16,14 +16,14 @@ type ResetPasswordValues = z.infer<typeof resetPasswordSchema>;
 
 export function ResetPasswordPage() {
   // undefined = still reading the URL, "" = no token in the link.
-  const [token, setToken] = useState<string | undefined>(undefined);
+  const token = useSyncExternalStore(
+    () => () => {},
+    () => new URLSearchParams(window.location.search).get("token") ?? "",
+    () => undefined,
+  );
   const [showPassword, setShowPassword] = useState(false);
   const [done, setDone] = useState(false);
   const [submitError, setSubmitError] = useState("");
-
-  useEffect(() => {
-    setToken(new URLSearchParams(window.location.search).get("token") ?? "");
-  }, []);
 
   const {
     register,

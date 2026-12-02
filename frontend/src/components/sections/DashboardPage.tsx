@@ -279,8 +279,7 @@ function ManageProductsPanel({
     }
   }
 
-  function loadProducts() {
-    setLoading(true);
+  function fetchProducts() {
     return getBusinessProducts(listing.id)
       .then(setProducts)
       .catch((reason) =>
@@ -291,8 +290,20 @@ function ManageProductsPanel({
       .finally(() => setLoading(false));
   }
 
+  function loadProducts() {
+    setLoading(true);
+    return fetchProducts();
+  }
+
+  // Opening another listing shows the loading state again straight away.
+  const [loadedFor, setLoadedFor] = useState(listing.id);
+  if (loadedFor !== listing.id) {
+    setLoadedFor(listing.id);
+    setLoading(true);
+  }
+
   useEffect(() => {
-    void loadProducts();
+    void fetchProducts();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [listing.id]);
 

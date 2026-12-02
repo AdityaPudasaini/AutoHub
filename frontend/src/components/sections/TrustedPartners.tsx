@@ -32,46 +32,53 @@ export function TrustedPartners({
   title = "Our Trusted Partners",
   description = "These are our trusted partners associated with Luvya Trading.",
 }: TrustedPartnersProps) {
-  const [fetched, setFetched] = useState<Business[]>(initialBusinesses ?? []);
-  const [loading, setLoading] = useState(
-    businesses === undefined && initialBusinesses === undefined,
-  );
-  const [error, setError] = useState(false);
+  // The server-fetched list is used as it is until a category is picked.
+  const initial = !category ? initialBusinesses : undefined;
+  // An explicit `businesses` prop skips the fetch entirely.
+  const skipFetch = businesses !== undefined || initial !== undefined;
+
+  const [fetched, setFetched] = useState<Business[]>([]);
+  const [fetchLoading, setFetchLoading] = useState(!skipFetch);
+  const [fetchError, setFetchError] = useState(false);
+
+  // A new category shows the loading state again straight away.
+  const requestKey = skipFetch ? null : String(category);
+  const [loadedKey, setLoadedKey] = useState(requestKey);
+  if (loadedKey !== requestKey) {
+    setLoadedKey(requestKey);
+    if (requestKey !== null) {
+      setFetchLoading(true);
+      setFetchError(false);
+    }
+  }
 
   useEffect(() => {
-    // An explicit `businesses` prop skips the fetch entirely.
-    if (businesses !== undefined) return;
-
-    if (!category && initialBusinesses) {
-      setFetched(initialBusinesses);
-      setLoading(false);
-      setError(false);
-      return;
-    }
+    if (requestKey === null) return;
 
     let cancelled = false;
-    setLoading(true);
-    setError(false);
 
     getNearbyListings({ category })
       .then((data) => {
         if (!cancelled) setFetched(data);
       })
       .catch(() => {
-        if (!cancelled) setError(true);
+        if (!cancelled) setFetchError(true);
       })
       .finally(() => {
-        if (!cancelled) setLoading(false);
+        if (!cancelled) setFetchLoading(false);
       });
 
     return () => {
       cancelled = true;
     };
-  }, [businesses, category, initialBusinesses]);
+  }, [requestKey, category]);
+
+  const loading = !skipFetch && fetchLoading;
+  const error = !skipFetch && fetchError;
 
   // getNearbyListings already applies the category filter server/client-side,
   // so here we only need to narrow down to partner flagged businesses.
-  const partners = (businesses ?? fetched).filter((b) => b.isPartner);
+  const partners = (businesses ?? initial ?? fetched).filter((b) => b.isPartner);
 
   const scrollRef = useRef<HTMLDivElement>(null);
   const [activePage, setActivePage] = useState(0);

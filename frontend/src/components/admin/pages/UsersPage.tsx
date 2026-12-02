@@ -17,22 +17,28 @@ function useLiveUsers() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
+  const load = useCallback(
+    () =>
+      getAdminUsers()
+        .then(setUsers)
+        .catch((reason) =>
+          setError(
+            reason instanceof Error ? reason.message : "Could not load users.",
+          ),
+        )
+        .finally(() => setLoading(false)),
+    [],
+  );
+
   const refresh = useCallback(() => {
     setLoading(true);
     setError("");
-    return getAdminUsers()
-      .then(setUsers)
-      .catch((reason) =>
-        setError(
-          reason instanceof Error ? reason.message : "Could not load users.",
-        ),
-      )
-      .finally(() => setLoading(false));
-  }, []);
+    return load();
+  }, [load]);
 
   useEffect(() => {
-    void refresh();
-  }, [refresh]);
+    void load();
+  }, [load]);
   return { users, loading, error, refresh };
 }
 

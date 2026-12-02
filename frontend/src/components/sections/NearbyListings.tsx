@@ -32,40 +32,54 @@ export function NearbyListings({
   initialListings,
 }: NearbyListingsProps) {
   const vertical = getActiveVertical();
-  const [listings, setListings] = useState<Business[]>(initialListings ?? []);
-  const [loading, setLoading] = useState(initialListings === undefined);
-  const [error, setError] = useState(false);
+  const unfiltered =
+    !location && !category && lat === undefined && lng === undefined;
+  // While nothing is picked, the list fetched on the server is shown as it is.
+  const initial = unfiltered ? initialListings : undefined;
+
+  const [fetched, setFetched] = useState<Business[]>([]);
+  const [fetchLoading, setFetchLoading] = useState(initial === undefined);
+  const [fetchError, setFetchError] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    const unfiltered =
-      !location && !category && lat === undefined && lng === undefined;
-    if (unfiltered && initialListings) {
-      setListings(initialListings);
-      setLoading(false);
-      setError(false);
-      return;
+  // A new category or location shows the loading state again straight away.
+  const requestKey =
+    initial === undefined
+      ? JSON.stringify([location, category, lat, lng])
+      : null;
+  const [loadedKey, setLoadedKey] = useState(requestKey);
+  if (loadedKey !== requestKey) {
+    setLoadedKey(requestKey);
+    if (requestKey !== null) {
+      setFetchLoading(true);
+      setFetchError(false);
     }
+  }
+
+  useEffect(() => {
+    if (requestKey === null) return;
 
     let cancelled = false;
-    setLoading(true);
-    setError(false);
 
     getNearbyListings({ location, category, lat, lng })
       .then((data) => {
-        if (!cancelled) setListings(data);
+        if (!cancelled) setFetched(data);
       })
       .catch(() => {
-        if (!cancelled) setError(true);
+        if (!cancelled) setFetchError(true);
       })
       .finally(() => {
-        if (!cancelled) setLoading(false);
+        if (!cancelled) setFetchLoading(false);
       });
 
     return () => {
       cancelled = true;
     };
-  }, [location, category, lat, lng, initialListings]);
+  }, [requestKey, location, category, lat, lng]);
+
+  const listings = initial ?? fetched;
+  const loading = initial === undefined && fetchLoading;
+  const error = initial === undefined && fetchError;
 
   function scroll(direction: "left" | "right") {
     const el = scrollRef.current;

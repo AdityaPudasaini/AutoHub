@@ -64,6 +64,9 @@ export function AppChrome({ children }: { children: React.ReactNode }) {
       window.location.pathname !== "/"
     ) {
       markIntroSeen();
+      // Browser-only checks (storage, screen settings, address) can run only after
+      // the page has loaded, so the decision has to be set here.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setIntro("done");
       return;
     }

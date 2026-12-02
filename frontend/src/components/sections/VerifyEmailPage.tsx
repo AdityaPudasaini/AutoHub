@@ -23,8 +23,11 @@ export function VerifyEmailPage() {
     if (started.current) return;
     started.current = true;
 
+    // The token is only readable in the browser, and it is cleared from the address
+    // below, so the result of reading it has to be kept in state from this effect.
     const token = new URLSearchParams(window.location.search).get("token") ?? "";
     if (!token) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setStatus("missing");
       return;
     }

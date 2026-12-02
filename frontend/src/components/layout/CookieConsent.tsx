@@ -2,23 +2,26 @@
 // Choice is saved via lib/cookieConsent.ts and applies instantly (no reload).
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import Link from "next/link";
-import { getConsent, setConsent } from "@/lib/cookieConsent";
+import { getConsent, onConsentChange, setConsent } from "@/lib/cookieConsent";
 
 export function CookieConsent({ enabled }: { enabled: boolean }) {
-  const [show, setShow] = useState(false);
+  // Nothing is stored yet. The server (and the first client render) says no, so
+  // the banner never causes a hydration mismatch; the browser value follows.
+  const noChoiceYet = useSyncExternalStore(
+    (onChange) => onConsentChange(onChange),
+    () => getConsent() === null,
+    () => false,
+  );
+  // If storage is blocked the choice is not saved, so also hide it once clicked.
+  const [dismissed, setDismissed] = useState(false);
 
-  useEffect(() => {
-    if (!enabled) return;
-    if (getConsent() === null) setShow(true);
-  }, [enabled]);
-
-  if (!show) return null;
+  if (!enabled || !noChoiceYet || dismissed) return null;
 
   function choose(choice: "accepted" | "declined") {
     setConsent(choice);
-    setShow(false);
+    setDismissed(true);
   }
 
   // Kept deliberately small: a slim bar on mobile (one short sentence, two

@@ -576,10 +576,16 @@ export function CustomersPage({
   const [businessPick, setBusinessPick] = useState("all");
   const [announcementOpen, setAnnouncementOpen] = useState(false);
 
-  useEffect(() => {
-    let cancelled = false;
+  // Switching to another business shows the loading state again straight away.
+  const [loadedFor, setLoadedFor] = useState(businessId);
+  if (loadedFor !== businessId) {
+    setLoadedFor(businessId);
     setLoading(true);
     setLoadError(null);
+  }
+
+  useEffect(() => {
+    let cancelled = false;
     getBusinessCustomers(businessId)
       .then((data) => {
         if (!cancelled) setCustomers(data);

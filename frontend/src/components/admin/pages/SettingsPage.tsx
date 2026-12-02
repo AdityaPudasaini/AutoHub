@@ -338,24 +338,30 @@ export function AdminSettingsPage() {
   const [uploadError, setUploadError] = useState("");
   const fileInputRef = useRef<HTMLInputElement>(null);
 
+  const load = useCallback(
+    () =>
+      getAdminHeroImages()
+        .then(setImages)
+        .catch((reason) =>
+          setError(
+            reason instanceof Error
+              ? reason.message
+              : "Could not load hero images.",
+          ),
+        )
+        .finally(() => setLoading(false)),
+    [],
+  );
+
   const refresh = useCallback(() => {
     setLoading(true);
     setError("");
-    return getAdminHeroImages()
-      .then(setImages)
-      .catch((reason) =>
-        setError(
-          reason instanceof Error
-            ? reason.message
-            : "Could not load hero images.",
-        ),
-      )
-      .finally(() => setLoading(false));
-  }, []);
+    return load();
+  }, [load]);
 
   useEffect(() => {
-    void refresh();
-  }, [refresh]);
+    void load();
+  }, [load]);
 
   async function handleFileChange(event: React.ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];

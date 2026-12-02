@@ -32,9 +32,12 @@ export function CategoryFilter({
       .catch(() => setCategories([]));
   }, []);
 
-  useEffect(() => {
+  // Closing the dropdown forgets which category was expanded.
+  const [wasOpen, setWasOpen] = useState(open);
+  if (wasOpen !== open) {
+    setWasOpen(open);
     if (!open) setActiveCategoryId(null);
-  }, [open]);
+  }
 
   const selectedLabel = (() => {
     for (const cat of categories) {
