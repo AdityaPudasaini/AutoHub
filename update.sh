@@ -14,7 +14,8 @@
 #   - backs up the database and the uploaded images first (into backups/ of the installed folder);
 #     if the backup fails, nothing is changed
 #   - replaces the program files of the installed folder with the new ones; the old ones are kept
-#     in previous-version/ (only the last one is kept)
+#     in previous-version/ (only the last one is kept; after an update that did not finish, running
+#     again does not overwrite that copy)
 #   - keeps .env (your settings and secrets), backups/ and install-credentials.txt untouched;
 #     settings that only the new version knows about are added to .env with their default values
 #   - rebuilds and restarts the site; database migrations are applied when the API starts
@@ -103,25 +104,42 @@ read_version() { # read_version DIR -> first line of DIR/VERSION, or "unknown"
 # install-credentials.txt, your own files) is never touched.
 MANAGED=(backend frontend deploy ops docs docker-compose.yml install.sh setup-smtp.sh create-admin.sh status.sh update.sh .env.example .gitattributes README.md VERSION)
 MOVED=()
+# Exists in the install folder from the moment the files are replaced until an update succeeds.
+UNFINISHED=".update-unfinished"
+RETRY=0
 
-restore_code() { # puts the old program files back (used when the copy fails half way)
+# True if an earlier update replaced the files but did not finish, so previous-version/ still holds
+# the version from before it.
+earlier_update_unfinished() {
+  [ -f "$TARGET/$UNFINISHED" ] && [ -n "$(ls -A "$TARGET/previous-version" 2>/dev/null || true)" ]
+}
+
+restore_code() { # puts the files from before this run back (used when the copy or the check fails)
   local item
   for item in "${MANAGED[@]}"; do rm -rf "${TARGET:?}/$item"; done
-  for item in "${MOVED[@]}"; do mv "$PREV/$item" "$TARGET/$item" || warn "Could not put back $item; it is in $PREV."; done
-  rmdir "$PREV" 2>/dev/null || true
+  for item in "${MOVED[@]}"; do mv "$ASIDE/$item" "$TARGET/$item" || warn "Could not put back $item; it is in $ASIDE."; done
+  rmdir "$ASIDE" 2>/dev/null || true
+  [ "$RETRY" -eq 1 ] || rm -f "$TARGET/$UNFINISHED"
 }
 
 replace_code() {
   local item
-  PREV="$TARGET/previous-version"
-  rm -rf "$PREV"; mkdir -p "$PREV" || return 1
+  # ASIDE is where the current files go. On a retry they are the files of the update that did not
+  # finish: they are set aside only until the copy works, and previous-version/ is left as it is.
+  if earlier_update_unfinished; then
+    RETRY=1; ASIDE="$TARGET/.update-retry"
+  else
+    ASIDE="$TARGET/previous-version"
+  fi
+  rm -rf "$ASIDE"; mkdir -p "$ASIDE" || return 1
   for item in "${MANAGED[@]}"; do
-    if [ -e "$TARGET/$item" ]; then mv "$TARGET/$item" "$PREV/$item" || return 1; MOVED+=("$item"); fi
+    if [ -e "$TARGET/$item" ]; then mv "$TARGET/$item" "$ASIDE/$item" || return 1; MOVED+=("$item"); fi
   done
   for item in "${MANAGED[@]}"; do
     [ -e "$SRC/$item" ] || continue
     cp -a "$SRC/$item" "$TARGET/$item" || return 1
   done
+  : > "$TARGET/$UNFINISHED" || return 1
 }
 
 # Adds settings that the new .env.example has and .env lacks (never changes an existing value).
@@ -249,6 +267,7 @@ failed_update() { # failed_update "what happened"
   echo "Your data is safe: the backup taken before the update is in $TARGET/backups/." >&2
   if [ "$IN_PLACE" -eq 0 ]; then
     echo "The previous program files are in $TARGET/previous-version/." >&2
+    echo "You can also fix the problem and run the update again; that copy is kept until an update succeeds." >&2
     echo "To go back to the previous version (run these inside $TARGET):" >&2
     echo "  sudo cp -a previous-version/. ." >&2
     [ "$SKIP_BACKUP" -eq 1 ] || echo "  sudo ./ops/backup/restore.sh restore backups/<the .dmp file>  backups/<the uploads .tar.gz file>" >&2
@@ -310,6 +329,9 @@ main() {
     if [ "$old_v" != "unknown" ] && [ "$old_v" = "$new_v" ]; then warn "Both are version $old_v. Continuing will reinstall the same files."; fi
   fi
   echo "  Kept as they are: .env, backups/, install-credentials.txt"
+  if [ "$IN_PLACE" -eq 0 ] && earlier_update_unfinished; then
+    warn "An earlier update did not finish. previous-version/ (version $(read_version "$TARGET/previous-version")) is kept as it is."
+  fi
   [ "$SKIP_BACKUP" -eq 0 ] || warn "--skip-backup: NO backup will be taken."
   confirm "Update now? The site is rebuilt and restarted (a short interruption)." || die "Cancelled. Nothing was changed."
 
@@ -329,11 +351,11 @@ main() {
 
   # 2. Replace the program files.
   if [ "$IN_PLACE" -eq 0 ]; then
-    info "Replacing the program files (the old ones go to previous-version/)..."
+    info "Replacing the program files (the old version is kept in previous-version/)..."
     if [ "$DRY_RUN" -eq 1 ]; then
       echo "  + move ${MANAGED[*]} to previous-version/, then copy the new ones from $SRC"
     else
-      if ! replace_code; then restore_code; die "Copying the new files failed; the old files were put back. Nothing else was changed."; fi
+      if ! replace_code; then restore_code; die "Copying the new files failed; the files were put back as they were. Nothing else was changed."; fi
       ok "Program files replaced."
     fi
   fi
@@ -349,8 +371,9 @@ main() {
       [ -z "$ENV_BACKUP" ] || cp -p "$ENV_BACKUP" .env
       [ "$IN_PLACE" -eq 1 ] || restore_code
       printf '%s\n' "$cfg_err" | head -n 5 >&2
-      die "Docker Compose cannot read the new configuration; the previous files and .env were put back. Nothing was rebuilt."
+      die "Docker Compose cannot read the new configuration; the files and .env were put back as they were. Nothing was rebuilt."
     fi
+    rm -rf "${TARGET:?}/.update-retry"
     ok "The configuration is valid."
   fi
 
@@ -365,6 +388,8 @@ main() {
   docker compose up -d --build || failed_update "The rebuild failed. The site may be stopped."
   wait_for_backend || failed_update "The API did not become healthy within 5 minutes."
   if [ "$VERIFY" -eq 1 ]; then verify_https; fi
+  # The site works, so the next update may replace previous-version/ again.
+  [ "$HTTPS_OK" -eq 0 ] || rm -f "$TARGET/$UNFINISHED"
 
   echo
   echo "${BOLD}Update finished.${RESET} Now running: version $new_v"

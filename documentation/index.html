@@ -160,7 +160,7 @@ Run it without arguments and it asks for the domain and your email instead.</li>
 <div class="note"><b>Your data is kept.</b> The update replaces all program files, but never deletes <code>.env</code>, <code>backups/</code> or <code>install-credentials.txt</code>. The database and uploaded images live in Docker volumes and are untouched. Deleting <code>.env</code> would make Postgres reject its password and sign everyone out.</div>
 <div class="note">If you edited <code>docker-compose.yml</code> or <code>deploy/Caddyfile</code>, the update overwrites them. Your old copy is in <code>previous-version/</code>.</div>
 <h3 id="update-fails">If an update fails</h3>
-<p>If the rebuild fails, or the site is not healthy after 5 minutes, the update stops and prints the steps to go back. Your data is safe: the backup taken just before the update is in <code>backups/</code>, and the old program files are in <code>previous-version/</code>. The new files are <b>not</b> removed automatically, so go back like this, inside the install folder:</p>
+<p>If the rebuild fails, or the site is not healthy after 5 minutes, the update stops and prints the steps to go back. Your data is safe: the backup taken just before the update is in <code>backups/</code>, and the old program files are in <code>previous-version/</code>. The new files are <b>not</b> removed automatically. You can fix the problem and run the update again: <code>previous-version/</code> keeps the old files until an update succeeds. Or go back like this, inside the install folder:</p>
 <ol>
 <li>Put the old program files back: <pre><code>sudo cp -a previous-version/. .</code></pre></li>
 <li>Start the old version again: <pre><code>sudo docker compose up -d --build</code></pre> Wait a minute, then check <code>sudo docker compose ps</code>: the API should say <code>healthy</code>.</li>
@@ -361,6 +361,7 @@ sudo docker compose exec db psql -U autohub -d autohub</code></pre></li>
 <ul>
 <li>The libraries used by the website and the API are updated to their latest minor and patch versions (for example Prisma 5.22, TypeScript 5.9, react-hook-form 7.92 and zod 3.25). No major versions were changed. Install it with <code>sudo bash update.sh</code>; your data and settings are kept.</li>
 <li>The admin sidebar now stays in place while the page scrolls.</li>
+<li>Running the update again after a failed update no longer overwrites <code>previous-version/</code>; the old program files are kept until an update succeeds.</li>
 </ul>
 <h3>1.0.1</h3>
 <ul>

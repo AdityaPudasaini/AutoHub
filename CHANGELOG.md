@@ -12,6 +12,7 @@ The same list, for customers, is in the guide: `documentation/index.html`.
 ### Fixed
 
 - The admin sidebar now stays in place while the page scrolls; only the content moves.
+- Running `update.sh` again after a failed update no longer overwrites `previous-version/`; the old program files are kept until an update succeeds.
 
 ## 1.0.1
 
