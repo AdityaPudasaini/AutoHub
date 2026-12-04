@@ -41,7 +41,7 @@ export const bookingSchema = z.object({
 
   timeWindow: z.string().min(1, "Choose a preferred time window."),
 
-  extra: z.record(z.string()),
+  extra: z.record(z.string(), z.string()),
 
   agreed: z.boolean().refine((value) => value === true, {
     message: "Please agree to be contacted about this booking.",

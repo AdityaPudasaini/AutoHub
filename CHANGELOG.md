@@ -7,7 +7,8 @@ The same list, for customers, is in the guide: `documentation/index.html`.
 
 ### Changed
 
-- Updated the libraries of the website and the API to their latest minor and patch versions, including Prisma 5.22, TypeScript 5.9, react-hook-form 7.92 and zod 3.25. No major versions were changed.
+- Updated the libraries of the website and the API to their latest minor and patch versions, including Prisma 5.22, TypeScript 5.9 and react-hook-form 7.92.
+- Upgraded to new major versions: zod 4.6.7 and @hookform/resolvers 7.0.10 (website form checks) and nodemailer 10.6.2 (email sending).
 
 ### Fixed
 

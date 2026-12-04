@@ -73,13 +73,11 @@ export const listingSchema = z
       .min(3, "Search for and select a location on the map."),
 
     latitude: z.number({
-      required_error: "Choose an exact location on the map.",
-      invalid_type_error: "Choose an exact location on the map.",
+      error: "Choose an exact location on the map.",
     }),
 
     longitude: z.number({
-      required_error: "Choose an exact location on the map.",
-      invalid_type_error: "Choose an exact location on the map.",
+      error: "Choose an exact location on the map.",
     }),
 
     phone: z
@@ -121,7 +119,7 @@ export const listingSchema = z
     values.openingHours.forEach((day, index) => {
       if (!day.closed && day.open >= day.close) {
         context.addIssue({
-          code: z.ZodIssueCode.custom,
+          code: "custom",
           path: ["openingHours", index, "close"],
           message: `${day.day}: closing time must be after opening time.`,
         });
