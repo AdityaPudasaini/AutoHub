@@ -42,8 +42,11 @@ export function SocialCallbackPage() {
 
     const query = new URLSearchParams(window.location.search);
 
+    // The address is only readable in the browser, and it is cleared below, so
+    // the result of reading it has to be kept in state from this effect.
     const errorCode = query.get("error");
     if (errorCode) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setError(errorMessages[errorCode] ?? errorMessages.login_failed);
       return;
     }

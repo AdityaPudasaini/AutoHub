@@ -92,25 +92,39 @@ export function BookingRequestsPage() {
   // see ChatLogsPage.tsx for the same fix and why it's needed.
   const userId = useDemoAuthStore((s) => s.user?.id);
 
+  const fetchBookings = useCallback(
+    () =>
+      getReceivedBookings()
+        .then(setBookings)
+        .catch((reason) =>
+          setError(
+            reason instanceof Error
+              ? reason.message
+              : "Could not load booking requests.",
+          ),
+        )
+        .finally(() => setLoading(false)),
+    [],
+  );
+
   const load = useCallback(() => {
     setLoading(true);
     setError("");
-    return getReceivedBookings()
-      .then(setBookings)
-      .catch((reason) =>
-        setError(
-          reason instanceof Error
-            ? reason.message
-            : "Could not load booking requests.",
-        ),
-      )
-      .finally(() => setLoading(false));
-  }, []);
+    return fetchBookings();
+  }, [fetchBookings]);
+
+  // A different signed-in account starts from an empty, loading list.
+  const [loadedFor, setLoadedFor] = useState(userId);
+  if (loadedFor !== userId) {
+    setLoadedFor(userId);
+    setBookings([]);
+    setLoading(true);
+    setError("");
+  }
 
   useEffect(() => {
-    setBookings([]);
-    void load();
-  }, [load, userId]);
+    void fetchBookings();
+  }, [fetchBookings, userId]);
 
   const tabs: { id: RequestFilter; label: string }[] = [
     { id: "pending", label: "Pending" },

@@ -22,7 +22,7 @@ ol li,ul li{margin:4px 0}
 </head>
 <body>
 <aside>
-<h1>AutoHub</h1><small>Version 1.0.1 · Next.js + NestJS</small>
+<h1>AutoHub</h1><small>Version 1.1.0 · Next.js + NestJS</small>
 <nav>
 <a href="#intro">Introduction</a><a href="#package">What’s in the package</a><a href="#requirements">Requirements</a><a href="#install">Installation (one command)</a><a href="#wizard">Web installer</a><a href="#after">After installing — checklist</a><a href="#email">Email (SMTP)</a><a href="#update">Updating</a><a href="#backup">Backup & restore</a><a href="#admin">Admin panel tour</a><a href="#visitors">For visitors</a><a href="#owners">For business owners</a><a href="#chat">Chat assistant</a><a href="#env">Settings reference</a><a href="#security">Security checklist</a><a href="#trouble">Troubleshooting</a><a href="#dev">For developers</a><a href="#faq">FAQ</a><a href="#credits">Credits & licences</a><a href="#support">Support</a><a href="#changelog">Changelog</a>
 </nav>
@@ -160,7 +160,7 @@ Run it without arguments and it asks for the domain and your email instead.</li>
 <div class="note"><b>Your data is kept.</b> The update replaces all program files, but never deletes <code>.env</code>, <code>backups/</code> or <code>install-credentials.txt</code>. The database and uploaded images live in Docker volumes and are untouched. Deleting <code>.env</code> would make Postgres reject its password and sign everyone out.</div>
 <div class="note">If you edited <code>docker-compose.yml</code> or <code>deploy/Caddyfile</code>, the update overwrites them. Your old copy is in <code>previous-version/</code>.</div>
 <h3 id="update-fails">If an update fails</h3>
-<p>If the rebuild fails, or the site is not healthy after 5 minutes, the update stops and prints the steps to go back. Your data is safe: the backup taken just before the update is in <code>backups/</code>, and the old program files are in <code>previous-version/</code>. The new files are <b>not</b> removed automatically, so go back like this, inside the install folder:</p>
+<p>If the rebuild fails, or the site is not healthy after 5 minutes, the update stops and prints the steps to go back. Your data is safe: the backup taken just before the update is in <code>backups/</code>, and the old program files are in <code>previous-version/</code>. The new files are <b>not</b> removed automatically. You can fix the problem and run the update again: <code>previous-version/</code> keeps the old files until an update succeeds. Or go back like this, inside the install folder:</p>
 <ol>
 <li>Put the old program files back: <pre><code>sudo cp -a previous-version/. .</code></pre></li>
 <li>Start the old version again: <pre><code>sudo docker compose up -d --build</code></pre> Wait a minute, then check <code>sudo docker compose ps</code>: the API should say <code>healthy</code>.</li>
@@ -357,6 +357,12 @@ sudo docker compose exec db psql -U autohub -d autohub</code></pre></li>
 <div class="note"><b>Never send</b> your <code>.env</code>, passwords, setup code or backup files.</div>
 
 <h2 id="changelog">Changelog</h2>
+<h3>1.1.0</h3>
+<ul>
+<li>The libraries used by the website and the API are updated to their latest minor and patch versions (for example Prisma 5.22, TypeScript 5.9 and react-hook-form 7.92). Three are upgraded to new major versions: zod 4.6.7 and @hookform/resolvers 7.0.10 (website form checks) and nodemailer 10.6.2 (email sending). Install it with <code>sudo bash update.sh</code>; your data and settings are kept.</li>
+<li>The admin sidebar now stays in place while the page scrolls.</li>
+<li>Running the update again after a failed update no longer overwrites <code>previous-version/</code>; the old program files are kept until an update succeeds.</li>
+</ul>
 <h3>1.0.1</h3>
 <ul>
 <li>Security update: the website framework (Next.js) is updated from 16.3.8 to 16.4.6, which includes fixes for published security advisories. Install it with <code>sudo bash update.sh</code>; your data and settings are kept.</li>

@@ -3,6 +3,18 @@
 All notable changes to AutoHub are listed here. The version number is in the `VERSION` file.
 The same list, for customers, is in the guide: `documentation/index.html`.
 
+## 1.1.0
+
+### Changed
+
+- Updated the libraries of the website and the API to their latest minor and patch versions, including Prisma 5.22, TypeScript 5.9 and react-hook-form 7.92.
+- Upgraded to new major versions: zod 4.6.7 and @hookform/resolvers 7.0.10 (website form checks) and nodemailer 10.6.2 (email sending).
+
+### Fixed
+
+- The admin sidebar now stays in place while the page scrolls; only the content moves.
+- Running `update.sh` again after a failed update no longer overwrites `previous-version/`; the old program files are kept until an update succeeds.
+
 ## 1.0.1
 
 ### Security

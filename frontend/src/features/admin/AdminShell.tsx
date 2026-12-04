@@ -134,7 +134,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
       )}
 
       <aside
-        className={`fixed inset-y-0 left-0 z-40 w-[280px] transform overflow-y-auto border-r border-gray-200 bg-white px-5 py-6 shadow-sm transition-transform duration-200 ease-in-out lg:static lg:z-auto lg:min-h-screen lg:w-auto lg:translate-x-0 lg:shadow-none ${
+        className={`fixed inset-y-0 left-0 z-40 w-[280px] transform overflow-y-auto border-r border-gray-200 bg-white px-5 py-6 shadow-sm transition-transform duration-200 ease-in-out lg:sticky lg:top-0 lg:bottom-auto lg:z-auto lg:h-screen lg:w-auto lg:translate-x-0 lg:shadow-none ${
           navOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >

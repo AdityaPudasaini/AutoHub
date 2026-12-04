@@ -22,9 +22,15 @@ export function AdminReviewPage({ id }: { id: string }) {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
 
+  // Opening a different listing shows the loading state again straight away.
+  const [loadedId, setLoadedId] = useState(id);
+  if (loadedId !== id) {
+    setLoadedId(id);
+    setLoading(true);
+  }
+
   useEffect(() => {
     let cancelled = false;
-    setLoading(true);
     getAdminListingDetail(id)
       .then((listing) => {
         if (!cancelled) setFormData(toRegisterFormData(listing));

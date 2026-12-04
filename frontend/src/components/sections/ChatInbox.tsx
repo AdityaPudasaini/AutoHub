@@ -289,13 +289,9 @@ export function ChatInbox({ mode }: { mode: ChatInboxMode }) {
 
   const fetchSessions = mode === "admin" ? getAdminChats : getReceivedChats;
 
-  const load = useCallback(
-    (silent = false) => {
-      if (!silent) {
-        setLoading(true);
-        setError("");
-      }
-      return fetchSessions()
+  const fetchInto = useCallback(
+    (silent: boolean) =>
+      fetchSessions()
         .then(setSessions)
         .catch((reason) => {
           // A failed background poll shouldn't blow away a working list.
@@ -309,15 +305,34 @@ export function ChatInbox({ mode }: { mode: ChatInboxMode }) {
         })
         .finally(() => {
           if (!silent) setLoading(false);
-        });
-    },
+        }),
     [fetchSessions],
   );
 
-  useEffect(() => {
+  const load = useCallback(
+    (silent = false) => {
+      if (!silent) {
+        setLoading(true);
+        setError("");
+      }
+      return fetchInto(silent);
+    },
+    [fetchInto],
+  );
+
+  // A different account or inbox starts from an empty, loading list.
+  const inboxKey = `${mode}:${userId}`;
+  const [loadedFor, setLoadedFor] = useState(inboxKey);
+  if (loadedFor !== inboxKey) {
+    setLoadedFor(inboxKey);
     setSessions([]);
-    void load();
-  }, [load, userId]);
+    setLoading(true);
+    setError("");
+  }
+
+  useEffect(() => {
+    void fetchInto(false);
+  }, [fetchInto, userId]);
 
   // Poll for new visitor messages while the tab is visible.
   useEffect(() => {
