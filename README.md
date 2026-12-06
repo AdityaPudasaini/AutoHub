@@ -15,6 +15,36 @@ Version: see [VERSION](VERSION).
 - **Install it on a server** (Docker, one command): see [Install on a server](#install-on-a-server).
 - **Develop it on your computer** (Node.js and PostgreSQL): see [Development setup](#development-setup).
 
+## Screenshots
+
+**Visitors**
+
+![Home page with search and a call to add a listing](docs/screenshots/home.jpg)
+*Home page: search by address or use your location, or add a listing.*
+
+![Browse auto services by category](docs/screenshots/categories-browse.png)
+*Browse by category.*
+
+![Listings page with a map of nearby businesses](docs/screenshots/listings-map.jpg)
+*Listings with a map, sorting and category filters.*
+
+**Business owners**
+
+![Register your business form](docs/screenshots/register-business.png)
+*Step-by-step form to register a garage or workshop.*
+
+![Owner dashboard with the chat assistant](docs/screenshots/chatbot.png)
+*Owner dashboard with the built-in chat assistant.*
+
+**Administrators**
+
+![Admin overview with the review queue](docs/screenshots/admin-overview.png)
+*Admin overview and the listing review queue.*
+
+![Admin category management](docs/screenshots/admin-categories.png)
+*Category management.*
+
+
 ## Tech stack
 
 | Part | Stack |
