@@ -22,3 +22,6 @@ Thumbs.db
 install-credentials.txt
 
 .env.bak-*
+
+# Office temporary lock files
+~$*
