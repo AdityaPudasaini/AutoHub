@@ -10,4 +10,3 @@ deploy/Caddyfile text eol=lf
 .github export-ignore
 *Daily-Tracker.xlsx export-ignore
 frontend/Sitemap* export-ignore
-docs/screenshots export-ignore
