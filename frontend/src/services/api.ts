@@ -46,6 +46,7 @@ import { myAccount as demoMyAccount } from "@/data/myAccount";
 import { demoBusinessCustomers } from "@/data/businessCustomers";
 import type { BusinessCustomer, OwnerMessageEntry } from "@/types";
 import { trackEvent } from "@/lib/analytics";
+import { trimListingText } from "@/lib/trimListingText";
 export { isBackendConfigured, isDemoMode, assertDemoMode };
 
 export class ApiError extends Error {
@@ -1875,7 +1876,8 @@ export async function createListing(input: CreateListingInput) {
   return created;
 }
 
-function listingPayload(input: CreateListingInput) {
+function listingPayload(raw: CreateListingInput) {
+  const input = trimListingText(raw);
   return {
     name: input.name,
     description: input.description,
