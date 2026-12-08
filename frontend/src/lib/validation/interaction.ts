@@ -1,10 +1,7 @@
 import { z } from "zod";
+import { localIsoDate } from "@/lib/localIsoDate";
 
 const phonePattern = /^[+0-9][0-9\s()-]{6,19}$/;
-
-function todayIsoDate() {
-  return new Date().toISOString().split("T")[0];
-}
 
 export const bookingSchema = z.object({
   firstName: z
@@ -37,7 +34,7 @@ export const bookingSchema = z.object({
   date: z
     .string()
     .min(1, "Choose a preferred date.")
-    .refine((value) => value >= todayIsoDate(), "Choose today or a future date."),
+    .refine((value) => value >= localIsoDate(), "Choose today or a future date."),
 
   timeWindow: z.string().min(1, "Choose a preferred time window."),
 

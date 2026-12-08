@@ -17,6 +17,7 @@ import {
 } from "@/services/api";
 import { getActiveVertical } from "@/features/verticals";
 import { bookingSchema } from "@/lib/validation/interaction";
+import { localIsoDate } from "@/lib/localIsoDate";
 import type { z } from "zod";
 
 interface BookingModalProps {
@@ -32,10 +33,6 @@ function selectClassName(hasError: boolean) {
   return `w-full appearance-none rounded-xl border bg-white px-5 py-3.5 text-sm text-gray-900 outline-none transition-all duration-200 hover:border-gray-400 focus:border-primary focus:ring-1 focus:ring-primary ${
     hasError ? "border-red-500" : "border-gray-300"
   }`;
-}
-
-function todayIsoDate() {
-  return new Date().toISOString().split("T")[0];
 }
 
 export function BookingModal({ business, onClose }: BookingModalProps) {
@@ -449,7 +446,7 @@ export function BookingModal({ business, onClose }: BookingModalProps) {
                   >
                     <Input
                       type="date"
-                      min={todayIsoDate()}
+                      min={localIsoDate()}
                       aria-invalid={Boolean(errors.date)}
                       {...register("date")}
                     />

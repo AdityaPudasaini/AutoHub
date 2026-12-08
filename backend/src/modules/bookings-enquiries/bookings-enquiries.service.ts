@@ -12,6 +12,13 @@ import { CreateBookingDto } from './dto/create-booking.dto';
 
 const BUSINESS_SELECT = { id: true, name: true, slug: true } as const;
 
+// The server does not know the customer's time zone, so a date is only "past" once it
+// has ended everywhere. The zone furthest behind is UTC-12.
+function isPastDate(date: Date) {
+  const earliestToday = new Date(Date.now() - 12 * 60 * 60 * 1000);
+  return date.toISOString().split('T')[0] < earliestToday.toISOString().split('T')[0];
+}
+
 function formatWhen(date: Date, time: string) {
   return `${date.toISOString().split('T')[0]} at ${time}`;
 }
@@ -57,6 +64,10 @@ export class BookingsEnquiriesService {
       throw new BadRequestException(
         'Guests must provide a contact phone or email so the business can reach you.',
       );
+    }
+
+    if (isPastDate(new Date(dto.date))) {
+      throw new BadRequestException('Choose today or a future date.');
     }
 
     const booking = await this.prisma.booking.create({

@@ -4,12 +4,13 @@ import {
   resetPasswordSchema,
   signupSchema,
 } from "@/lib/validation/account";
+import { localIsoDate } from "@/lib/localIsoDate";
 import { bookingSchema, reviewSchema } from "@/lib/validation/interaction";
 
 function isoDate(offsetDays: number) {
   const date = new Date();
   date.setDate(date.getDate() + offsetDays);
-  return date.toISOString().split("T")[0];
+  return localIsoDate(date);
 }
 
 const validBooking = {
