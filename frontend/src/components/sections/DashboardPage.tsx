@@ -44,6 +44,7 @@ import {
   type RegisterFormData,
 } from "@/components/sections/RegisterPage";
 import { toRegisterFormData, toUpdatePayload } from "@/lib/listingForm";
+import { accountSchema } from "@/lib/validation/account";
 
 type ListingFilter = "all" | OwnerListing["status"];
 
@@ -680,10 +681,15 @@ function AccountCard() {
   }, []);
 
   async function save() {
+    const parsed = accountSchema.safeParse(form);
+    if (!parsed.success) {
+      setSaveError(parsed.error.issues[0].message);
+      return;
+    }
     setSaving(true);
     setSaveError("");
     try {
-      const updated = await updateMyAccount(form);
+      const updated = await updateMyAccount(parsed.data);
       setAccount(updated);
       setEditing(false);
     } catch (reason) {

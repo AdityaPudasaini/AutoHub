@@ -75,3 +75,9 @@ export const resetPasswordSchema = z
     path: ["confirmPassword"],
     message: "Passwords do not match.",
   });
+
+// The owner's own profile (name and phone); spaces around either are dropped.
+export const accountSchema = z.object({
+  ownerName: z.string().trim().min(2, "Enter your name.").max(100, "Name is too long."),
+  phone: z.string().trim(),
+});

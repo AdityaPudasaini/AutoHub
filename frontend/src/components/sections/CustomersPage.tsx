@@ -4,6 +4,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { formatBookingDate } from "@/lib/formatBookingDate";
 import {
   ArrowLeft,
   CalendarCheck,
@@ -457,7 +458,7 @@ function CustomerCard({
                       className="flex items-center justify-between rounded-lg bg-gray-50 px-3 py-2 text-sm"
                     >
                       <span className="text-gray-700">
-                        {formatDate(booking.date)} · {booking.time}
+                        {formatBookingDate(booking.date)} · {booking.time}
                         {booking.service ? ` · ${booking.service}` : ""}
                       </span>
                       <span

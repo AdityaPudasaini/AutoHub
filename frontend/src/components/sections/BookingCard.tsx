@@ -5,6 +5,8 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { CalendarDays, Clock3, Mail, Phone, User } from "lucide-react";
 import type { MyBooking } from "@/types";
+import { formatBookingDate } from "@/lib/formatBookingDate";
+import { localIsoDate } from "@/lib/localIsoDate";
 
 export const STATUS_STYLES: Record<
   string,
@@ -28,14 +30,7 @@ export function statusStyle(status: string) {
 }
 
 export function formatDate(value: string) {
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return value;
-  return new Intl.DateTimeFormat("en-US", {
-    weekday: "short",
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  }).format(date);
+  return formatBookingDate(value, true);
 }
 
 // "14:30" -> "2:30 PM". Falls back to the raw string for anything unexpected.
@@ -50,9 +45,8 @@ export function formatTime(value: string) {
 export function isUpcoming(booking: MyBooking) {
   const date = new Date(booking.date);
   if (Number.isNaN(date.getTime())) return false;
-  const startOfToday = new Date();
-  startOfToday.setHours(0, 0, 0, 0);
-  return date >= startOfToday;
+  // The booked day is the UTC date; "today" is the visitor's own date.
+  return date.toISOString().split("T")[0] >= localIsoDate();
 }
 
 function labelize(key: string) {
