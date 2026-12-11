@@ -2,10 +2,16 @@
 // so the spaces are removed here, just before a listing is sent to the API.
 import type { CreateListingInput } from "@/types";
 
-// An optional field holding only spaces counts as left empty.
-const optional = (value: string | undefined) => value?.trim() || undefined;
+// When a listing is created, an optional field holding only spaces counts as left empty, so it is
+// left out. When a listing is updated, a cleared field has to be sent as "": leaving it out would
+// keep the old value, and the owner could never remove a website or a social link.
+export function trimListingText(input: CreateListingInput, isUpdate = false): CreateListingInput {
+  const optional = (value: string | undefined) => {
+    const trimmed = value?.trim();
+    if (trimmed) return trimmed;
+    return isUpdate && value !== undefined ? "" : undefined;
+  };
 
-export function trimListingText(input: CreateListingInput): CreateListingInput {
   return {
     ...input,
     name: input.name.trim(),

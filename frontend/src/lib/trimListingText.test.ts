@@ -13,6 +13,8 @@ const listing: CreateListingInput = {
   paymentMethods: [],
 };
 
+const optionalKeys = ["description", "whatsapp", "email", "website", "facebook", "instagram", "tiktok", "linkedin"] as const;
+
 describe("trimListingText", () => {
   it("removes the spaces around required fields", () => {
     expect(trimListingText(listing)).toMatchObject({
@@ -49,8 +51,34 @@ describe("trimListingText", () => {
         }),
       ),
     );
-    for (const key of ["description", "whatsapp", "email", "website", "facebook", "instagram", "tiktok", "linkedin"]) {
+    for (const key of optionalKeys) {
       expect(sent).not.toHaveProperty(key);
     }
+  });
+
+  describe("when updating", () => {
+    it("sends a cleared optional field as an empty string, so the old value is removed", () => {
+      const sent = JSON.parse(
+        JSON.stringify(
+          trimListingText({ ...listing, website: "", facebook: "   ", description: "" }, true),
+        ),
+      );
+      expect(sent.website).toBe("");
+      expect(sent.facebook).toBe("");
+      expect(sent.description).toBe("");
+    });
+
+    it("still leaves out a field that was never filled in", () => {
+      const sent = JSON.parse(JSON.stringify(trimListingText(listing, true)));
+      for (const key of optionalKeys) {
+        expect(sent).not.toHaveProperty(key);
+      }
+    });
+
+    it("trims filled-in fields", () => {
+      const result = trimListingText({ ...listing, website: " https://example.com " }, true);
+      expect(result.name).toBe("Everest Motors");
+      expect(result.website).toBe("https://example.com");
+    });
   });
 });

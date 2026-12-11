@@ -1876,8 +1876,8 @@ export async function createListing(input: CreateListingInput) {
   return created;
 }
 
-function listingPayload(raw: CreateListingInput) {
-  const input = trimListingText(raw);
+function listingPayload(raw: CreateListingInput, isUpdate = false) {
+  const input = trimListingText(raw, isUpdate);
   return {
     name: input.name,
     description: input.description,
