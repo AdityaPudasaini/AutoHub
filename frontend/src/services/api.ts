@@ -1796,7 +1796,7 @@ export async function getAdminListingDetail(id: string): Promise<OwnerListing> {
 export async function adminUpdateListing(id: string, input: CreateListingInput) {
   return apiPatch<{ id: string }>(
     `${businessPath()}/admin/${encodeURIComponent(id)}`,
-    listingPayload(input)
+    listingPayload(input, true)
   );
 }
 
@@ -1905,7 +1905,7 @@ function listingPayload(raw: CreateListingInput, isUpdate = false) {
 }
 
 export async function updateListing(id: string, input: CreateListingInput) {
-  return apiPatch<{ id: string }>(businessPath(id), listingPayload(input));
+  return apiPatch<{ id: string }>(businessPath(id), listingPayload(input, true));
 }
 
 export async function createReview(
