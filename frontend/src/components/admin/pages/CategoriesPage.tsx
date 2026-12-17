@@ -20,6 +20,7 @@ import {
 } from "@/services/api";
 import type { AdminCategory } from "@/types";
 import { CATEGORY_ICON_KEYS, resolveCategoryIcon } from "@/lib/categoryIcons";
+import { toCategoryUpdatePayload } from "@/lib/formPayloads";
 import { PageHeader
 } from "@/components/admin/shared";
 
@@ -281,10 +282,10 @@ function CategoryRow({
           submitLabel="Save changes"
           onCancel={() => setEditing(false)}
           onSubmit={async ({ label, icon }) => {
-            await updateCategory(category.id, {
-              label,
-              icon: icon || undefined,
-            });
+            await updateCategory(
+              category.id,
+              toCategoryUpdatePayload({ label, icon }),
+            );
             setEditing(false);
             await onChanged();
           }}

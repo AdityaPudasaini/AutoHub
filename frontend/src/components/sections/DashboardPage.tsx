@@ -44,6 +44,7 @@ import {
   type RegisterFormData,
 } from "@/components/sections/RegisterPage";
 import { toRegisterFormData, toUpdatePayload } from "@/lib/listingForm";
+import { toProductPayload } from "@/lib/formPayloads";
 import { accountSchema } from "@/lib/validation/account";
 
 type ListingFilter = "all" | OwnerListing["status"];
@@ -338,16 +339,7 @@ function ManageProductsPanel({
         setSaving(false);
         return;
       }
-      const payload: BusinessProductInput = {
-        name: form.name.trim(),
-        description: form.description?.trim() || undefined,
-        price: form.price,
-        // When editing, "" tells the backend to clear the image; leaving the
-        // key out (undefined) would silently keep the old one.
-        image: form.image?.trim() || (editingId ? "" : undefined),
-        category: form.category?.trim() || undefined,
-        isAvailable: form.isAvailable,
-      };
+      const payload = toProductPayload(form, Boolean(editingId));
       if (editingId) {
         await updateBusinessProduct(listing.id, editingId, payload);
       } else {
