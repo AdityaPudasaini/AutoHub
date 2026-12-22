@@ -14,7 +14,8 @@ export function toProductPayload(
   return {
     name: form.name.trim(),
     description: optionalText(form.description, isEdit),
-    price: form.price,
+    // A number has no blank string, so an edit clears it with null.
+    price: form.price ?? (isEdit ? null : undefined),
     image: optionalText(form.image, isEdit),
     category: optionalText(form.category, isEdit),
     isAvailable: form.isAvailable,

@@ -29,6 +29,16 @@ describe("toProductPayload", () => {
     expect(payload.category).toBeUndefined();
   });
 
+  it("sends a cleared price as null when editing and leaves it out when creating", () => {
+    const form = { ...cleared, price: undefined };
+    expect(toProductPayload(form, true).price).toBeNull();
+    expect(toProductPayload(form, false).price).toBeUndefined();
+  });
+
+  it("keeps a price of zero", () => {
+    expect(toProductPayload({ ...cleared, price: 0 }, true).price).toBe(0);
+  });
+
   it("trims text that is filled in", () => {
     expect(
       toProductPayload({ ...cleared, description: " Front set ", category: " Parts " }, true),

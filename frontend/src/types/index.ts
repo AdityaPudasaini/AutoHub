@@ -218,7 +218,7 @@ export interface BusinessProduct {
 export interface BusinessProductInput {
   name: string;
   description?: string;
-  price?: number;
+  price?: number | null;
   image?: string;
   category?: string;
   isAvailable?: boolean;
