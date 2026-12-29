@@ -15,7 +15,8 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     super({
       jwtFromRequest: extractFromCookie,
       ignoreExpiration: false,
-      secretOrKey: process.env.JWT_SECRET,
+      // main.ts refuses to start without JWT_SECRET, so it is always set here.
+      secretOrKey: process.env.JWT_SECRET as string,
     });
   }
 
